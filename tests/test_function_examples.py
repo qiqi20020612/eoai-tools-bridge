@@ -244,7 +244,7 @@ async def native(
             const.CONF_GOOGLE_ROUTES_DEFAULT_TRAVEL_MODE: "WALK",
         },
         hass,
-        **({"llm_context": context} if release_version == "1.11.1" else {}),
+        **({"llm_context": context} if release_version != "1.11.0" else {}),
     )
     if case.name == "play_video" and release_version == "1.11.0":
         tool.update_args(hass)

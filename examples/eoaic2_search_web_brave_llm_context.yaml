@@ -8,10 +8,10 @@
       when existing evidence is insufficient. This variant's freshness filter is
       only for Brave LLM Context, not Brave Web Search, SearXNG or Tavily.
       result.results contains titles and content snippets, sometimes structured
-      content, not full pages; 'No results found' means no matches. The current
-      upstream omits source URL fields. Base claims on the returned text and cite
-      only links actually present. Missing links alone do not justify another
-      search; refine the query or recency only for a material information gap.
+      content; 'No results found' means no matches. Tools for Assist 1.13.0
+      can include a url on source rows. Cite a complete HTTP(S) link only if
+      its matching content supports the claim. Refine query or recency when
+      the answer needs more evidence.
     parameters:
       type: object
       properties:

@@ -84,7 +84,9 @@ def test_all_model_descriptions_are_present_and_bounded(file):
 
 
 @pytest.mark.tools_upstream
-def test_documented_english_unit_groups_match_original_converter(release_source):
+def test_documented_english_unit_groups_match_original_converter(
+    release_source, release_version
+):
     native = release_source("unit_converter")
     spec = yaml.safe_load((ROOT / "examples/eoaic2_unit_convert.yaml").read_text())[0][
         "spec"
@@ -97,4 +99,8 @@ def test_documented_english_unit_groups_match_original_converter(release_source)
     ):
         group = re.search(rf"{label}: ([a-z_, ]+)\.", description)
         assert group is not None
-        assert {unit.strip() for unit in group[1].split(",")} == set(units)
+        advertised = {unit.strip() for unit in group[1].split(",")}
+        if label == "Volume" and release_version != "1.13.0":
+            assert "quart requires Tools for Assist 1.13.0" in description
+            advertised.remove("quart")
+        assert advertised == set(units)

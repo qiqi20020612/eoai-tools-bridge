@@ -331,6 +331,10 @@ def simulate_backend(stack, module, tool, module_name, hass):
 async def test_original_query_calls_with_simulated_backends(
     hass, bridge_entry, admin_context, tools_source, case
 ):
+    await assert_query_contract(hass, bridge_entry, admin_context, tools_source, case)
+
+
+async def assert_query_contract(hass, bridge_entry, admin_context, tools_source, case):
     api_id, module_name, _, args = case
     module, tool = make_tool(hass, tools_source, case)
     api = QueryAPI(hass, api_id, tool)

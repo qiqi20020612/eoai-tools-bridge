@@ -6,10 +6,7 @@ import pytest
 from conftest import SearchAPI
 from homeassistant.helpers import llm
 from test_calculator import calculate
-from test_tools_for_assist import QUERIES
-from test_tools_for_assist import (
-    test_original_query_calls_with_simulated_backends as assert_query_contract,
-)
+from test_tools_for_assist import QUERIES, assert_query_contract
 
 from custom_components.eoai_tools_bridge.const import DOMAIN
 

@@ -3,11 +3,11 @@
 from unittest.mock import patch
 
 import pytest
+from conftest import MockConfigEntry
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceNotFound
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.eoai_tools_bridge import async_setup
 from custom_components.eoai_tools_bridge.const import (

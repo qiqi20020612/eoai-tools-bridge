@@ -225,7 +225,13 @@ async def test_large_original_brave_results_through_actions_and_eoaic2(
         snippet = (
             json.dumps(content, ensure_ascii=False) if nested else content["summary"]
         )
-        rows.append({"title": f"Result {index}", "snippets": [snippet] * 4})
+        rows.append(
+            {
+                "title": f"Result {index}",
+                "snippets": [snippet] * 4,
+                "url": f"https://example.invalid/article/{index}",
+            }
+        )
     http_response = MagicMock(status=200)
     http_response.json = AsyncMock(return_value={"grounding": {"generic": rows}})
     http_response.__aenter__ = AsyncMock(return_value=http_response)
@@ -279,6 +285,10 @@ async def test_large_original_brave_results_through_actions_and_eoaic2(
             assert encoded_size(response) <= MAX_RESPONSE_BYTES
             first = response["result"]["results"][0]
             assert first["title"] == "Result 0"
+            if release_version == "1.13.0":
+                assert first["url"] == "https://example.invalid/article/0"
+            else:
+                assert "url" not in first
             assert first["content"]
             if nested:
                 assert first["content"][0]["summary"].startswith("摘要 0 ")

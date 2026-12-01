@@ -125,7 +125,12 @@ async def test_unsafe_unsupported_or_unbounded_input_never_reaches_calculator(
 
 
 async def test_calculator_public_schema_and_extra_limits(
-    hass, calculator_entry, calculator_api, admin_context, release_source
+    hass,
+    calculator_entry,
+    calculator_api,
+    admin_context,
+    release_source,
+    release_version,
 ):
     with patch.object(
         release_source("calculator").CalculatorTool, "async_call", new=Mock()
@@ -152,7 +157,9 @@ async def test_calculator_public_schema_and_extra_limits(
             metadata = (
                 response["tool"] if action == "describe_tool" else response["tools"][0]
             )
-            assert metadata["read_only_basis"] == "audited_allowlist"
+            assert metadata["read_only_basis"] == (
+                "annotation" if release_version == "1.13.0" else "audited_allowlist"
+            )
             schema = metadata["parameters"]
             assert schema["properties"]["operation"]["enum"] == [
                 "expression",

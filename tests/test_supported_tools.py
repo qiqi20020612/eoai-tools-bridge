@@ -1,4 +1,4 @@
-"""The complete non-Home-Control tool inventory through original 1.11.0 APIs."""
+"""The complete non-Home-Control inventory through original upstream APIs."""
 
 import json
 from pathlib import Path

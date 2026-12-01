@@ -109,6 +109,21 @@ async def async_call_tool(hass: HomeAssistant, call: ServiceCall) -> dict[str, A
                     tool_args=arguments,
                 )
             )
+            # Tools for Assist 1.13 wraps its weather text in a ToolResult object.
+            # Preserve the established text body for this exact upstream tool.
+            if (
+                (api_id, name) == ("weather_forecast", "get_weather_forecast")
+                and tool.integration == API_ID
+                and isinstance(result, llm.ToolResult)
+                and not result.error
+            ):
+                body = result.data
+                if (
+                    isinstance(body, dict)
+                    and len(body) == 1
+                    and isinstance(forecast := body.get("result"), str)
+                ):
+                    result = llm.ToolResult(data=forecast)
             return normalize_tool_result(
                 api_id, name, result, side_effects=side_effects
             )

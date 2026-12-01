@@ -1,6 +1,6 @@
 # 测试记录和手工验收
 
-初始记录日期：**2026-10-10（Asia/Shanghai）**；最新记录 **2026-10-29 / v0.8.2**。开发测试使用独立虚拟环境，未连接或修改用户的 Home Assistant。自动化、独立提供商联网验证与用户环境验收分别记录；下文旧版本记录保留当时状态。
+初始记录日期：**2026-10-10（Asia/Shanghai）**；最新记录 **2026-12-01 / v0.8.3**。开发测试使用独立虚拟环境，未连接或修改用户的 Home Assistant。自动化、独立提供商联网验证与用户环境验收分别记录；下文旧版本记录保留当时状态。
 
 ## v0.1.0 验收记录
 
@@ -394,6 +394,14 @@ Ruff 和 40 个 Python 文件格式检查、Git 空白、本地文档链接、�
 
 继续按既定 0.x 路线推进，Home Control、高德摩托车及未来驾车仍在当前范围之外。
 
+## v0.8.3：Tools for Assist 1.13.0 与 HA 2026.11.3
+
+在隔离的 Python 3.14.2 环境中，HA 2026.10.4 + `pytest-homeassistant-custom-component==0.13.375` 和 HA 2026.11.3 + `pytest-homeassistant==2026.11.3` 各通过 **1,112 项测试，0 跳过**。2026.11.3 环境还报告了 5 条 HA HTTP 和 backoff 依赖的弃用告警。Ruff、锁文件和发布包校验通过。
+
+原版固定快照覆盖 1.11.0、1.11.1、1.13.0 和 Keenable 主分支。测试验证四个 API 的发现和权限、来源 URL 在常规及大结果中的保留、天气文本兼容、`quart` 换算、Keenable 两种凭据配置以及原版 EOAIC2 脚本调用。测试中的 HTTP 后端、天气数据和播放目标均为模拟。真实提供商、设备和用户集成环境待验收。
+
+精确提交、双版本 CI、Hassfest 和 HACS 结果随 [v0.8.3 Release](https://github.com/qiqi20020612/eoai-tools-bridge/releases/tag/v0.8.3) 记录。
+
 ## 可复现命令
 
 ```sh
@@ -404,6 +412,14 @@ uv run --no-sync pytest -q --timeout=30
 uv run --no-sync ruff check custom_components tests scripts
 uv run --no-sync ruff format --check custom_components tests scripts
 uv run --no-sync python scripts/build_release.py
+```
+
+HA 2026.11.3 回归可使用独立环境：
+
+```sh
+export UV_PROJECT_ENVIRONMENT=.cache/venv-ha-2026.11.3
+uv sync --locked --only-group ha-compat --python 3.14
+uv run --no-sync pytest -q --timeout=30
 ```
 
 生产集成不读取或修改 `.cache/upstream/`。上游源码下载只用于开发测试，安装 ZIP 排除 `.venv`、上游源码、测试文件和所有开发缓存。

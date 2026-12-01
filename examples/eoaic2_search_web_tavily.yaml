@@ -1,4 +1,4 @@
-# Choose this instead of the other search_web examples ONLY for Tavily (TFA 1.11.0).
+# Choose this instead of the other search_web examples ONLY for Tavily (Tools for Assist 1.11.0 or later).
 # Replace any old web_search Function. Do not send freshness to Tavily.
 # Requires call_tool enabled, llm_intents/search_web allowed, and the original admin.
 - spec:
@@ -7,11 +7,10 @@
       Look up current or external facts using Tools for Assist Tavily when
       existing evidence is insufficient. topic and time_range are Tavily-only
       filters; freshness is not supported. result.results contains titles and
-      content, optionally an upstream-generated 'Tavily answer' summary, not
-      independent confirmation. The current upstream omits source URL fields,
-      including Tavily result URLs. Base claims on returned evidence and cite
-      only links actually present; never invent citations. 'No results found'
-      means no matches. Search again only for a material gap, not merely missing links.
+      content. Tools for Assist 1.13.0 can include a url on source rows. An
+      optional 'Tavily answer' entry is a generated summary. Cite a complete
+      HTTP(S) link only if its matching source content supports the claim.
+      'No results found' means no matches. Search again for a material evidence gap.
     parameters:
       type: object
       properties:

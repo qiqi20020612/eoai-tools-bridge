@@ -1,4 +1,4 @@
-"""Check unmodified Tools for Assist 1.11.0 against the controlled bridge runtime."""
+"""Check original Tavily providers against the controlled bridge runtime."""
 
 import json
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
@@ -78,6 +78,13 @@ def http_backend(release_source, release_version):
         yield session, response
 
 
+def expected_search_row(release_version):
+    row = {"title": "Simulated title", "content": "Simulated snippet"}
+    if release_version == "1.13.0":
+        row["url"] = "https://example.invalid/source"
+    return row
+
+
 async def call(hass, action, data=None, context=None):
     return await hass.services.async_call(
         DOMAIN,
@@ -99,14 +106,22 @@ async def search(hass, context, arguments):
 
 
 async def test_new_provider_catalog_and_readiness_need_no_runtime_change(
-    hass, gateway_entry, admin_context, tavily_api, tavily_tool, http_backend
+    hass,
+    gateway_entry,
+    admin_context,
+    tavily_api,
+    tavily_tool,
+    http_backend,
+    release_version,
 ):
     with patch.object(tavily_tool, "async_call", new_callable=AsyncMock) as invoke:
         catalog = await call(hass, "list_tools")
         assert catalog["success"] is True
         tool = catalog["tools"][0]
         assert (tool["api_id"], tool["name"]) == ("llm_intents", "search_web")
-        assert tool["read_only_basis"] == "audited_allowlist"
+        assert tool["read_only_basis"] == (
+            "annotation" if release_version == "1.13.0" else "audited_allowlist"
+        )
         schema = tool["parameters"]
         assert schema["required"] == ["query"]
         assert schema["additionalProperties"] is False
@@ -127,13 +142,11 @@ async def test_new_provider_catalog_and_readiness_need_no_runtime_change(
 
 @pytest.mark.parametrize("query", ["123", "{{ states('light.private') }}"])
 async def test_generic_search_uses_original_tavily_with_unchanged_query_contract(
-    hass, gateway_entry, admin_context, tavily_api, http_backend, query
+    hass, gateway_entry, admin_context, tavily_api, http_backend, query, release_version
 ):
     response = await search(hass, admin_context, {"query": query})
     assert response["success"] is True
-    assert response["result"]["results"] == [
-        {"title": "Simulated title", "content": "Simulated snippet"}
-    ]
+    assert response["result"]["results"] == [expected_search_row(release_version)]
     payload = http_backend[0].post.call_args.kwargs["json"]
     assert payload["query"] == query
     assert "topic" not in payload
@@ -152,7 +165,14 @@ async def test_generic_search_uses_original_tavily_with_unchanged_query_contract
     ],
 )
 async def test_native_tavily_filters_pass_through_existing_gateway(
-    hass, gateway_entry, admin_context, tavily_api, http_backend, topic, time_range
+    hass,
+    gateway_entry,
+    admin_context,
+    tavily_api,
+    http_backend,
+    topic,
+    time_range,
+    release_version,
 ):
     response = await call(
         hass,
@@ -166,9 +186,7 @@ async def test_native_tavily_filters_pass_through_existing_gateway(
     )
     assert response["success"] is True
     assert response["outcome_unknown"] is False
-    assert response["result"] == {
-        "results": [{"title": "Simulated title", "content": "Simulated snippet"}]
-    }
+    assert response["result"] == {"results": [expected_search_row(release_version)]}
     payload = http_backend[0].post.call_args.kwargs["json"]
     assert payload["query"] == "123"
     assert payload["topic"] == topic

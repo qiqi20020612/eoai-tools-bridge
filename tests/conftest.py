@@ -8,7 +8,6 @@ import probatio as vol
 import pytest
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.eoai_tools_bridge.const import (
     API_ID,
@@ -18,6 +17,13 @@ from custom_components.eoai_tools_bridge.const import (
     DOMAIN,
     TOOL_NAME,
 )
+
+try:
+    from pytest_homeassistant.common import MockConfigEntry
+except ModuleNotFoundError as err:
+    if err.name != "pytest_homeassistant":
+        raise
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 
 @pytest.fixture(autouse=True)
@@ -150,7 +156,7 @@ def tools_source():
                 sys.modules.pop(name)
 
 
-@pytest.fixture(params=["1.11.0", "1.11.1"])
+@pytest.fixture(params=["1.11.0", "1.11.1", "1.13.0"])
 def release_version(request):
     return request.param
 
@@ -163,23 +169,14 @@ def release_source(release_version):
     import sys
     from types import ModuleType
 
-    from scripts.fetch_tools_upstream import (
-        CURRENT_DESTINATION,
-        CURRENT_FILES,
-        RELEASE_DESTINATION,
-        RELEASE_FILES,
-    )
+    from scripts.fetch_tools_upstream import RELEASE_SNAPSHOTS
 
-    root, files = (
-        (CURRENT_DESTINATION, CURRENT_FILES)
-        if release_version == "1.11.1"
-        else (RELEASE_DESTINATION, RELEASE_FILES)
-    )
+    _, files, root = RELEASE_SNAPSHOTS[release_version]
     for name, expected in files.items():
         path = root / name
         assert path.exists(), "Run python scripts/fetch_tools_upstream.py first"
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
-    prefix = "_eoai_bridge_tools_" + release_version.replace(".", "_")
+    prefix = "_eoai_bridge_tools_" + release_version.replace(".", "_").replace("-", "_")
     package = ModuleType(prefix)
     package.__path__ = [str(root)]
     sys.modules[prefix] = package

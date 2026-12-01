@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.8.3 — 2026-12-01
+
+- 适配 Tools for Assist 1.13.0 的原生 `ToolResult`、只读声明及搜索来源 URL。Bridge 对新版天气包装继续提供旧的 `result` 文本路径。
+- 来源 URL 和 `quart` 写入现有独立 Function 说明。主分支的 Keenable 可用原有 `llm_intents/search_web` 和通用 query 示例。
+- 保留 HA 2026.10.4 基线，另锁定 HA 2026.11.3 和官方测试插件，在 CI 中并行回归。两版均通过 1,112 项本地测试，提供商和播放使用模拟后端。[上游核对](UPSTREAM.md#2026-12-01v083-上游兼容) · [测试记录](TESTING.md#v083tools-for-assist-1130-与-ha-2026113)
+
 ## 0.8.2 — 2026-10-29
 
 - 适配 Tools for Assist 正式版 1.11.1（5d2e76d）及 HA Core 最新正式版 2026.10.4（357cae5）。主分支另有一条 README 拼写修正，运行文件没有发布后增量；保留旧源快照与 1.11.0 回归，不修改任何上游或用户安装。

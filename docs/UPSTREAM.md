@@ -1,16 +1,18 @@
 # 上游源码核对
 
-初次核对：**2026-10-10**；最近增量核对：**2026-10-29（Asia/Shanghai）**。开发依据以下实际源码快照，未修改任何上游源码或实际 HA 安装目录。下文旧版本分析保留原始提交，当前变更见 v0.8.2 增量记录。
+初次核对：**2026-10-10**；最近增量核对：**2026-12-01（Asia/Shanghai）**。开发依据以下实际源码快照，未修改任何上游源码或实际 HA 安装目录。下文旧版本分析保留原始提交，当前变更见 v0.8.3 增量记录。
 
 | 项目 | 基准 | 固定提交 |
 | --- | --- | --- |
 | HA Core（当前基准） | `2026.10.4` | `357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b` |
+| HA Core（最新正式版兼容回归） | `2026.11.3` | `92da9f154079459b9e547126f9bd9fce726de16a` |
 | HA Core（v0.6.1–v0.8.1 基准） | `2026.10.2` | `8d7fd8b68677c2585be36ec86043308f403875b8` |
 | HA Core（原基准） | `2026.10.0` | `6a811d3359c7b2076dc9e1cf900843a129c044af` |
 | Tools for Assist（原基线） | `master` | `100e740b93a2a1a6d304329883937193a4571ac0` |
 | Tools for Assist（旧发布回归） | `1.11.0` | `198e37885fe06e6452d2d6e26bc5e532b1686acc` |
-| Tools for Assist（当前发布基准） | `1.11.1` | `5d2e76d72564fe378f32870bd311ca9460956281` |
-| Tools for Assist（主分支增量核对） | `master`，仅 README 拼写变化 | `112aed155c90bdc5f9255bf1ffdd696b741a0d48` |
+| Tools for Assist（v0.8.2 发布基准） | `1.11.1` | `5d2e76d72564fe378f32870bd311ca9460956281` |
+| Tools for Assist（当前正式版） | `1.13.0` | `7ea53fac90a931e39263825fe6038739a544816d` |
+| Tools for Assist（含 Keenable 的主分支） | `master` | `4142353795915c7d2552dfee20d2d1cd1d5527b8` |
 | EOAIC2 | `develop` | `b0274f752fc01495875522db9281c335af8cf484` |
 
 ## HA Core
@@ -171,3 +173,19 @@ Key 为可选可信配置，不在模型参数中出现；仅固定 HTTPS 端点
 Tools for Assist 1.11.1 固定到 5d2e76d72564fe378f32870bd311ca9460956281，主分支另一个 README 拼写提交已核对，没有运行增量。保留旧基线与 1.11.0，并对两个发布版分别运行原版契约。计算器改为 AST/执行器、播放新增 Assist 暴露过滤并移除 device_id；SearXNG 参数编码与内存缓存变化由原生实现处理，Bridge 不复制其执行代码。静态计算器/播放示例及共同表达式边界同步适配，原始管理员与权限、四服务和 payload 不变。
 
 HA 最新正式版 2026.10.4 固定到 357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b，匹配测试插件 0.13.375。14 个相关固定源码比对中，13 个公开契约相关文件一致，只有 aiohttp_client 增加 64 KiB 响应头上限。依赖锁定只升级项目版本、HA、匹配测试插件及 HA 要求的 uv；旧测试和验收保留原版本。完整逐项来源、迁移和验证限制见 [1.11.1 记录](TOOLS_FOR_ASSIST_1_11_1.md)。
+
+## 2026-12-01：v0.8.3 上游兼容
+
+[1.11.1 到 1.13.0 的提交比较](https://github.com/skye-harris/llm_intents/compare/5d2e76d72564fe378f32870bd311ca9460956281...7ea53fac90a931e39263825fe6038739a544816d) 有 19 条新增提交。正式版 1.13.0 发布后，[主分支比较](https://github.com/skye-harris/llm_intents/compare/7ea53fac90a931e39263825fe6038739a544816d...4142353795915c7d2552dfee20d2d1cd1d5527b8) 又有 6 条，包含 Keenable 和内部代码清理。
+
+| 上游变化 | Bridge 处理 |
+| --- | --- |
+| [1.13.0](https://github.com/skye-harris/llm_intents/releases/tag/1.13.0) 返回 `ToolResult` 并声明工具属性 | 复用现有网关的原生结果和只读分类。查询使用只读声明，播放继续要求副作用许可。对原版天气工具的成功文本使用既有 `result` 路径，错误继续按原错误契约返回 |
+| [网页搜索返回来源 URL](https://github.com/skye-harris/llm_intents/pull/190) | 留存实际条目的 `url`，含空值情形。三份搜索 YAML 指导模型引用完整且与内容匹配的链接 |
+| [Keenable](https://github.com/skye-harris/llm_intents/pull/192) 进入主分支 | 使用同一 `llm_intents/search_web` 身份及通用 query 示例。Keenable 与 API Key 由上游配置，1.13.0 发布标签没有该提供商 |
+| [夸脱](https://github.com/skye-harris/llm_intents/pull/189) 与 [1.12.0 长度换算](https://github.com/skye-harris/llm_intents/releases/tag/1.12.0) | 1.13.0 及固定主分支的转换器实际只有体积、重量与温度，且包含美制 `quart`。YAML 按实际单位清单更新 |
+| Google 地点与其余改动 | 核对位置参数仍发送 `locationBias`，源描述的地点提示未改变参数或地理约束。配置迁移、上游安装渠道、仓库测试迁移及历史采样改动各由上游负责 |
+
+[Home Assistant 2026.11.3](https://github.com/home-assistant/core/releases/tag/2026.11.3) 是核对时的最新正式版。新版 LLM API 的管理员检查在 `llm.async_get_api` 内执行，Bridge 已通过该入口传递原始 Context。新增 `agent_id` 为可选参数，合并 API 的工具命名规则变化与 Bridge 的单 API 分派无关。HA 基准继续为 2026.10.4，另以官方 `pytest-homeassistant==2026.11.3` 锁定兼容测试组并在 CI 回归。
+
+EOAIC2 原版脚本及 Tools for Assist 各版本源码按提交和 SHA-256 校验，只供测试。网页和设备后端使用模拟数据。各版本运行结果见 [测试记录](TESTING.md)。

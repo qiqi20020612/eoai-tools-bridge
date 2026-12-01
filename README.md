@@ -1,6 +1,8 @@
 # EOAIC2 Tools Bridge
 
-让 EOAIC2 通过 Home Assistant 公开 LLM API 使用 Tools for Assist 的搜索、天气、地点/路线、计算器、实用工具和媒体播放，并提供独立的高德地点、地址解析与路线工具。当前版本 **v0.8.2**，HA 自动化测试基准 **2026.10.4**，Tools for Assist 固定核对版本 **1.11.1**，保留 1.11.0 回归。
+让 EOAIC2 通过 Home Assistant 公开 LLM API 使用 Tools for Assist 的搜索、天气、地点/路线、计算器、实用工具和媒体播放，并提供独立的高德地点、地址解析与路线工具。当前版本 **v0.8.3**，HA 基准为 **2026.10.4**，并回归最新正式版 **2026.11.3**。Tools for Assist 正式版核对到 **1.13.0**，另验证含 Keenable 的固定主分支提交。
+
+**v0.8.3** 支持读取新版网页搜索的来源 URL 和单位换算的 `quart`，天气在新旧上游都从 `result` 读取文本。已配置独立 Functions 的用户可以替换所选 `search_web` 和 `unit_convert` 示例以更新模型说明。[兼容详情与版本限制](docs/UPSTREAM.md#2026-12-01v083-上游兼容)
 
 **v0.8.2 上游适配：**计算器统一使用数字算术语法，幂写作 `**`，不再接受函数、命名常量、`^` 或 `//`；播放 Function 移除上游 1.11.1 已删除的 `device_id`，用 `entity_id` 数组或 `area` 选择已暴露给 Assist 的播放器。请手动替换这两份 Functions，详见 [1.11.1 兼容与迁移](docs/TOOLS_FOR_ASSIST_1_11_1.md)。
 
@@ -12,7 +14,7 @@
 
 1. 在 HACS 自定义仓库中添加 `qiqi20020612/eoai-tools-bridge`，类别选择 Integration，下载后重启 HA。也可从 [Releases](https://github.com/qiqi20020612/eoai-tools-bridge/releases) 下载 ZIP，将其中的 `custom_components/eoai_tools_bridge` 放入 HA 的 `config/custom_components/`，然后重启。
 2. 在「设置 → 设备与服务 → 添加集成」添加 **EOAIC2 Tools Bridge**。安装不需要密钥，可先于 Tools for Assist 完成。
-3. 使用上游工具时，另外安装配置 [Tools for Assist](https://github.com/skye-harris/llm_intents)。搜索支持 Brave、Brave LLM Context、Tavily 和 SearXNG；搜索 Key、提供商等仍由上游管理。
+3. 使用上游工具时，另外安装配置 [Tools for Assist](https://github.com/skye-harris/llm_intents)。正式版 1.13.0 提供 Brave、Brave LLM Context、Tavily 和 SearXNG。原仓库带 Keenable 的构建也可使用通用搜索示例。搜索 Key 和提供商由上游管理。
 4. 打开桥接的「选项」，启用 `call_tool`，按需填写精确白名单，每行一项，最多 32 项，不支持通配符、URL 或模板。例如：
 
 ```text
@@ -40,7 +42,7 @@ eoai_tools_bridge_amap/geocode
 
 推荐按需复制下面每个完整 YAML 列表项到 EOAIC2 的 **Functions**；模型直接看到 `search_web`、`calculate` 等工具名及各自原生参数。全部为 `type: script`，底层仍统一调用 `eoai_tools_bridge.call_tool`，脚本固定 API 与工具名，模型无需填写 `api_id/tool_name/tool_args`。v0.8.0 在既有描述与调用契约上新增高德路线，不改变 Google 路线或其他已有工具的参数/脚本，不新增生产依赖。
 
-描述现已明确英文单位标识与字符串数量、英文维基百科、按需求选择 YouTube 条数、搜索链接缺失及补充查询条件、两种地图的位置/字段差异、地址候选消歧、固定起点的 Google 路线估算、天气覆盖和播放兼容性。详见 [逐工具调用与结果说明](docs/EOAIC2_FUNCTIONS.md#调用与结果解读)。**HACS 更新不会替换已保存的 Functions**；从 v0.7.1 升级后，手动替换所选 YAML 列表项才能使用新描述，不需要修改全局提示词。
+描述现已明确英文单位标识与字符串数量、英文维基百科、按需求选择 YouTube 条数、搜索来源 URL 及补充查询条件、两种地图的位置/字段差异、地址候选消歧、固定起点的 Google 路线估算、天气覆盖和播放兼容性。详见 [逐工具调用与结果说明](docs/EOAIC2_FUNCTIONS.md#调用与结果解读)。**HACS 更新不会替换已保存的 Functions**；从 v0.7.1 升级后，手动替换所选 YAML 列表项才能使用新描述，不需要修改全局提示词。
 
 **先做选择：**删除旧的 `web_search` Function，使用新的 **`search_web`**，三种搜索示例只选一份。**Google/高德的 find_places 二选一，get_route 也二选一**；Functions 和桥接白名单保留所选身份，不自动切换。当前覆盖 13 个 API/工具组合（共 15 份 YAML，含搜索变体），因地点和路线各有一组同名互斥，一次最多启用 11 个独立执行 Function。原生 HA 控制 Functions 保留。
 
@@ -64,9 +66,10 @@ eoai_tools_bridge_amap/geocode
 
 | Tools for Assist 提供商 | 模型可见参数 | 示例选择 |
 | --- | --- | --- |
-| Brave Web Search / SearXNG | 必填 `query`，没有搜索筛选参数 | 通用 query 版 |
+| Brave Web Search / SearXNG | 必填 `query` | 通用 query 版 |
+| Keenable（原仓库主分支） | 必填 `query` | 通用 query 版 |
 | Brave LLM Context | 必填 `query`，可选 `freshness=Today/This Week/This Month/This Year` | Brave LLM Context 版，或只需 query 时使用通用版 |
-| Tavily（1.11.0） | 必填 `query`，可选 `topic=general/news/finance`、`time_range=day/week/month/year` | Tavily 版，或只需 query 时使用通用版 |
+| Tavily（1.11.0 起） | 必填 `query`，可选 `topic=general/news/finance`、`time_range=day/week/month/year` | Tavily 版，或只需 query 时使用通用版 |
 
 不要合并这些筛选参数或传空值来表示省略；切换提供商时替换 Function 的 Schema 与模板，不同时保留多个 `search_web`。最简单的完整搜索 Function 如下：
 
@@ -74,14 +77,13 @@ eoai_tools_bridge_amap/geocode
 - spec:
     name: search_web
     description: >-
-      Look up current or external facts not covered by the available evidence,
-      using the configured Tools for Assist provider. This query-only Function
-      works with Brave Web Search, SearXNG, Brave LLM Context or Tavily; optional
-      provider filters are not exposed here. result.results contains titles and
-      snippets, not full pages; 'No results found' means no matches. The current
-      upstream implementations omit source URL fields. Base claims on returned
-      text and cite only links actually present; never invent citations. Do not
-      repeat a search just to obtain missing links; refine it for a material gap.
+      Look up current or external facts using the configured Tools for Assist
+      provider. This variant accepts only query, including for Keenable on builds
+      that offer it. result.results contains titles and snippets; 'No results
+      found' means no matches. Tools for Assist 1.13.0 can include a url on each
+      source row. Cite a complete HTTP(S) link only if its matching content
+      supports the claim. Older versions and some rows omit links. Search again
+      only when the answer needs more evidence.
     parameters:
       type: object
       properties:
@@ -186,7 +188,7 @@ uv run --no-sync pytest -q --timeout=30
 uv run --no-sync python scripts/build_release.py
 ```
 
-开发/CI 固定 HA Core 2026.10.4、配套测试插件 0.13.375。测试下载并校验固定 SHA-256 的 EOAIC2 4 个文件与 Tools for Assist 三套 20/22/22 个文件，仅在忽略缓存中使用，不打包；1.11.0 与 1.11.1 的原版发布契约分别回归。pytest 禁止网络，使用真实 HA 注册/认证/Schema/Script 及未修改的原版工具代码，提供商与设备使用模拟后端。源码依据见 [UPSTREAM.md](docs/UPSTREAM.md)。
+开发与 CI 保留 HA Core 2026.10.4（测试插件 0.13.375），另用 `ha-compat` 组回归 2026.11.3（`pytest-homeassistant==2026.11.3`）。测试使用固定哈希的 EOAIC2 脚本和 Tools for Assist 原版快照。pytest 禁止联网，后端与设备使用模拟数据。[源码核对](docs/UPSTREAM.md)
 
 用户报告 v0.7.2 总体验收通过，未补写逐项提供商或物理设备证据。各版本自动化、独立高德 HTTP 验证与真实用户环境验收分开记录在 [TESTING.md](docs/TESTING.md)。v0.8.1 收窄高德路线能力，已删除的两项不再作为后续验收门槛；真实联调和其他未完成门槛继续按既定 0.x 路线推进，不直接跳至 1.0。
 

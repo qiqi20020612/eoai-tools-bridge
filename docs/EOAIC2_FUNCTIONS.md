@@ -1,4 +1,4 @@
-# EOAIC2 独立 Functions（v0.8.2）
+# EOAIC2 独立 Functions（v0.8.3）
 
 推荐让模型直接看到每个工具，而不是通过 call_allowed_tool 再拼接工具身份。本文覆盖当前 **13 个 API/工具组合**：10 个 Tools for Assist 工具与高德 find_places、geocode、get_route；提供 13 份主示例及 2 份搜索参数变体，都是静态、完整、可直接复制的 YAML，不需要生成器。
 
@@ -39,11 +39,11 @@ v0.8.2 适配 Tools for Assist 1.11.1：计算器收窄至两版共有数字算�
 
 ## 调用与结果解读
 
-以下说明以 Tools for Assist 1.11.1 固定源码与本项目现有实现为准，保留 1.11.0 兼容回归。正文路径均相对于完整 call_tool 响应；两家 get_route 的能力与正文结构不同。
+以下说明以 Tools for Assist 1.13.0 固定源码及本项目现有实现为准。Keenable 另用固定主分支回归，1.11.0/1.11.1 的既有调用仍回归。正文路径均相对于完整 call_tool 响应。
 
 | 工具 | 调用与参数要点 | 结果及边界 |
 | --- | --- | --- |
-| search_web（含两变体） | 当前/外部信息有实质缺口时查询；按提供商选择筛选参数 | result.results 为标题/正文片段，可含结构化片段或 Tavily answer；不是完整网页或独立核实。四个当前实现都丢弃独立 URL 字段；不能编造引用，也不为缺链接反复搜索 |
+| search_web（含两变体） | 当前/外部信息有实质缺口时查询；按提供商选择筛选参数 | result.results 为标题/正文片段，可含结构化片段或 Tavily answer；不是完整网页或独立核实。1.13.0 的来源条目可含 url。仅引用正文支持的完整 HTTP(S) URL，缺少链接时仍可使用对应片段 |
 | Google find_places | Google Places 文本匹配；没有默认城市或 city 参数，已知城市写入 query。坐标/半径为上游位置偏好，数量由上游配置（默认 2）决定 | 核对名称/地址后再确认地点；位置偏好不是严格城市过滤或实时定位。电话/评分可能是 Not available/Not rated 占位；营业字段仅实际有值时出现；无分页参数 |
 | 高德 find_places | 显式/配置中心决定关键词或附近查询；city 继承桥接配置，无配置则不限制城市。附近中心必须为可信 GCJ-02，经度在前；radius/sort 需要中心，distance 还需要 types | 默认第一页最多 5 项、可设 1–20。results_limited 只描述当前响应的数量裁剪；不是全库总数或更多页保证。距离为服务端米数字符串；营业时间文本不等于 open_now，评分不套用 Google 口径 |
 | geocode | 用完整地址及已知城市消歧；city 是查询提示，不承诺 POI 的严格过滤语义 | result.results 最多 5 个 GCJ-02 候选，location 含 longitude/latitude，转为附近 location 字符串时按经度,纬度。ambiguous=true 表示提供商返回多个候选，裁剪后仍须消歧；false 不等于精确匹配，空列表表示无匹配 |
@@ -52,7 +52,7 @@ v0.8.2 适配 Tools for Assist 1.11.1：计算器收窄至两版共有数字算�
 | search_wikipedia | 固定英文维基百科；中文问题优先转为英文主题词，回答仍用用户语言 | result.results 为标题和摘要，无全文/URL，条数由上游配置（默认 1）；无文章消息只说明本次词未匹配，不证明主题不存在 |
 | search_youtube | 根据用户要一个视频还是多个选项决定 num_results（1–25，省略 1） | result.results 返回视频资料与链接，不返回完整内容或保证可播放；不足时可增数量/改查询补充，已有足够相关结果则不重复；仅搜索不播放 |
 | get_weather_forecast | 只查询上游已配天气实体对应位置；tonight 用 today，星期枚举含当天，week 请求可用的日预报覆盖 | result 直接是预报文本；日/小时粒度和可用天数由实体决定，不保证满七天，不支持任意城市/历史天气，不推断缺失单位或气象值 |
-| unit_convert | 中文单位先映射为支持的英文标识；amount 始终为纯数量字符串，含分数。单位组详见 YAML，包含 dl | 同类体积/重量/温度换算；体积按上游美制系数，不支持重量与体积互换。result.value 四舍五入至四位小数，需标注目标单位 |
+| unit_convert | 中文单位先映射为支持的英文标识；amount 始终为纯数量字符串，含分数。1.13.0 增加 quart，单位组详见 YAML | 同类体积/重量/温度换算；体积按上游美制系数，不支持重量与体积互换。result.value 四舍五入至四位小数，需标注目标单位 |
 | calendar_day_info | 有效公历日期；day/month/year 为整数，year 省略取上游运行环境当前本地年份 | result.day 是英文星期，date/message 为格式化日期/复述；用用户语言回答。不查询事件、节假日或农历，无效日期报错而非自动进位 |
 | calculate | expression 为一个字符串；min/max/avg 为 1–32 个数值字符串。数值、函数及复杂度约束见 data 描述 | result.value：表达式结果是数值字符串，聚合是数字；基于浮点，不保证符号精确值，不支持任意代码或方程求解。拒绝时不绕过限制 |
 | play_video | 只在用户请求播放时使用已知目标；entity_id 为数组，area/device 可能扩展至多个播放器 | 自动发现限具备 PLAY_MEDIA 的 tv/receiver；音箱不列入。URL/YouTube 支持由播放器决定。result.success/message 仅确认服务命令，不证明已实际播放；outcome_unknown 时检查设备后再决定是否重试 |
@@ -61,44 +61,44 @@ v0.8.2 适配 Tools for Assist 1.11.1：计算器收窄至两版共有数字算�
 
 ## 网页搜索：三选一
 
-四种提供商使用同一个 llm_intents/search_web 身份，但 Schema 不相同。只允许当前提供商支持的参数，不把它们合并成并集。
+1.13.0 的四种提供商与主分支新增的 Keenable 都使用同一个 llm_intents/search_web 身份。仅传入当前原生 Schema 支持的字段。
 
 | 提供商 | 推荐文件 | 可选筛选参数 |
 | --- | --- | --- |
 | Brave Web Search | eoaic2_search_web.yaml | 无，仅 query |
 | SearXNG | eoaic2_search_web.yaml | 无，仅 query |
+| Keenable（原仓库主分支） | eoaic2_search_web.yaml | 无，仅 query |
 | Brave LLM Context | eoaic2_search_web_brave_llm_context.yaml | freshness: Today / This Week / This Month / This Year |
-| Tavily（1.11.0） | eoaic2_search_web_tavily.yaml | topic: general / news / finance；time_range: day / week / month / year |
+| Tavily（1.11.0 起） | eoaic2_search_web_tavily.yaml | topic: general / news / finance；time_range: day / week / month / year |
 
-通用 query 版也可用于另外两家（只用 query）；需要筛选时改用相应完整变体。Brave LLM Context 省略 freshness 不限制新鲜度；Tavily 省略 topic 按原生一般搜索处理，省略 time_range 不按日期筛选。两者原生 Schema 均没有为这些可选字段插入默认值，模板不会传 null 或空字符串代替省略。搜索 query 去空白后必须为 1–500 个有效 Unicode 字符。
+通用 query 版适用于所有已核对的搜索提供商。需要筛选时选用相应的完整变体。Brave LLM Context 省略 freshness 不限制新鲜度；Tavily 省略 topic 按原生一般搜索处理，省略 time_range 不按日期筛选。两者原生 Schema 均没有为这些可选字段插入默认值，模板不会传 null 或空字符串代替省略。搜索 query 去空白后必须为 1–500 个有效 Unicode 字符。
 
-切换 Tools for Assist 提供商时手动替换此 Function 的 Schema 和模板；不要把 freshness 发到 Tavily/Brave Web/SearXNG，也不要把 topic/time_range 发到非 Tavily。下面三份片段的模型名完全相同，不可一起复制。
+freshness 仅用于 Brave LLM Context，topic/time_range 仅用于 Tavily。三份片段都使用 search_web 名称，一次选择一份。
 
-四种上游实现目前均仅向模型输出 title/content，Tavily 可额外放入配置启用的 Tavily answer 文本；HTTP 响应中即使有 URL，上游也未透传独立链接字段。不能用搜索标题猜 URL、把生成摘要当作独立引用或把缺链接说成搜索失败；若片段确实含有链接，引用还须由对应内容支持。数量、摘要长度、深度等属于上游配置，不在这些 Functions 中增加参数。
+1.13.0 和已核对的 Keenable 实现会保留来源条目的 title、content 和 url。链接可能缺失、为 null 或被裁剪。引用时只使用对应正文支持的完整 HTTP(S) URL。Tavily answer 是生成摘要，来源仍以搜索条目为准。1.11.x 不提供独立来源字段。数量、摘要长度和深度仍由上游配置。
 
 ### 通用 query 版
 
-适合 Brave Web Search / SearXNG；亦是四家均可用的 query-only 选择。
+推荐用于 Brave Web Search、SearXNG 和含 Keenable 的上游构建，也可用于只传 query 的 Brave LLM Context 和 Tavily。
 
 文件：[eoaic2_search_web.yaml](../examples/eoaic2_search_web.yaml)。
 
 <!-- example: eoaic2_search_web.yaml -->
 ```yaml
-# Choose ONE search_web example. This query-only version works with all four
-# providers; recommended for Brave Web Search and SearXNG. See docs/EOAIC2_FUNCTIONS.md.
+# Choose ONE search_web example. Use this query-only version for Brave Web,
+# SearXNG, or Keenable on a Tools for Assist build that offers it.
 # Replace the old web_search Function; do not keep both search names enabled.
 # Requires call_tool enabled, llm_intents/search_web allowed, and the original admin.
 - spec:
     name: search_web
     description: >-
-      Look up current or external facts not covered by the available evidence,
-      using the configured Tools for Assist provider. This query-only Function
-      works with Brave Web Search, SearXNG, Brave LLM Context or Tavily; optional
-      provider filters are not exposed here. result.results contains titles and
-      snippets, not full pages; 'No results found' means no matches. The current
-      upstream implementations omit source URL fields. Base claims on returned
-      text and cite only links actually present; never invent citations. Do not
-      repeat a search just to obtain missing links; refine it for a material gap.
+      Look up current or external facts using the configured Tools for Assist
+      provider. This variant accepts only query, including for Keenable on builds
+      that offer it. result.results contains titles and snippets; 'No results
+      found' means no matches. Tools for Assist 1.13.0 can include a url on each
+      source row. Cite a complete HTTP(S) link only if its matching content
+      supports the claim. Older versions and some rows omit links. Search again
+      only when the answer needs more evidence.
     parameters:
       type: object
       properties:
@@ -138,10 +138,10 @@ v0.8.2 适配 Tools for Assist 1.11.1：计算器收窄至两版共有数字算�
       when existing evidence is insufficient. This variant's freshness filter is
       only for Brave LLM Context, not Brave Web Search, SearXNG or Tavily.
       result.results contains titles and content snippets, sometimes structured
-      content, not full pages; 'No results found' means no matches. The current
-      upstream omits source URL fields. Base claims on the returned text and cite
-      only links actually present. Missing links alone do not justify another
-      search; refine the query or recency only for a material information gap.
+      content; 'No results found' means no matches. Tools for Assist 1.13.0
+      can include a url on source rows. Cite a complete HTTP(S) link only if
+      its matching content supports the claim. Refine query or recency when
+      the answer needs more evidence.
     parameters:
       type: object
       properties:
@@ -183,7 +183,7 @@ topic 与 time_range 可各自省略，不需要成对填写；freshness 不属�
 
 <!-- example: eoaic2_search_web_tavily.yaml -->
 ```yaml
-# Choose this instead of the other search_web examples ONLY for Tavily (TFA 1.11.0).
+# Choose this instead of the other search_web examples ONLY for Tavily (Tools for Assist 1.11.0 or later).
 # Replace any old web_search Function. Do not send freshness to Tavily.
 # Requires call_tool enabled, llm_intents/search_web allowed, and the original admin.
 - spec:
@@ -192,11 +192,10 @@ topic 与 time_range 可各自省略，不需要成对填写；freshness 不属�
       Look up current or external facts using Tools for Assist Tavily when
       existing evidence is insufficient. topic and time_range are Tavily-only
       filters; freshness is not supported. result.results contains titles and
-      content, optionally an upstream-generated 'Tavily answer' summary, not
-      independent confirmation. The current upstream omits source URL fields,
-      including Tavily result URLs. Base claims on returned evidence and cite
-      only links actually present; never invent citations. 'No results found'
-      means no matches. Search again only for a material gap, not merely missing links.
+      content. Tools for Assist 1.13.0 can include a url on source rows. An
+      optional 'Tavily answer' entry is a generated summary. Cite a complete
+      HTTP(S) link only if its matching source content supports the claim.
+      'No results found' means no matches. Search again for a material evidence gap.
     parameters:
       type: object
       properties:
@@ -436,7 +435,7 @@ query 必填；num_results 可选整数 1–25，省略后原生 Schema 应用�
 
 ### 天气 get_weather_forecast
 
-range 必填并使用下述原生小写枚举，无默认值；天气实体在 Tools for Assist 中配置，不把实体或位置猜测为新参数。
+range 必填并使用下述原生小写枚举，无默认值；天气实体在 Tools for Assist 中配置，不把实体或位置猜测为新参数。v0.8.3 将 1.13.0 的天气包装还原为原有的 result 文本，旧脚本可继续同样读取。
 
 文件：[eoaic2_get_weather_forecast.yaml](../examples/eoaic2_get_weather_forecast.yaml)。
 
@@ -477,7 +476,7 @@ range 必填并使用下述原生小写枚举，无默认值；天气实体在 T
 
 ### 单位换算 unit_convert
 
-amount、from_unit、to_unit 都是字符串；amount 支持 "2.5"、"1/8"、"1 1/2"，不能用 float/int 模板强转。单位名仍按原版转换器的规则校验，不把示例单位名误当作完整原生枚举。
+amount、from_unit、to_unit 都是字符串；amount 支持 "2.5"、"1/8"、"1 1/2"，不能用 float/int 模板强转。单位名按原版转换器的规则校验。1.13.0 增加美制夸脱 quart。1.12.0 曾包含长度换算，1.13.0 的实际转换器只提供体积、重量和温度。
 
 文件：[eoaic2_unit_convert.yaml](../examples/eoaic2_unit_convert.yaml)。
 
@@ -505,8 +504,9 @@ amount、from_unit、to_unit 都是字符串；amount 支持 "2.5"、"1/8"、"1 
           type: string
           description: >-
             Required English source identifier, not Chinese or a plural label.
-            Volume: pint, cup, tablespoon, teaspoon, ml, dl, liter, gallon,
-            fluid_ounce. Weight: kilogram, gram, milligram, pound, ounce, stone.
+            Volume: pint, quart, cup, tablespoon, teaspoon, ml, dl, liter,
+            gallon, fluid_ounce. The quart requires Tools for Assist 1.13.0.
+            Weight: kilogram, gram, milligram, pound, ounce, stone.
             Temperature: celsius, fahrenheit. No default.
         to_unit:
           type: string
@@ -1000,7 +1000,7 @@ address 1–500 字符必填，city 1–80 字符可选，省略继承配置城�
 
 ## 验证与边界
 
-示例验证使用当前 HA Core 2026.10.4、SHA-256 固定的 Tools for Assist 1.11.0/1.11.1 原版 Schema，以及原项目已采用的、未修改的 EOAIC2 ScriptFunction 快照；不替换用户安装、不依赖任何修改分支，不新增生产依赖。测试覆盖 13 个工具身份、搜索四后端的共同 query 与两组筛选参数、必填/可选/枚举/类型、默认值、省略/显式参数、Jinja 字符串/整数/数组、互斥组合与原始管理员。播放对当前 1.11.1 映射全部字段，旧版仅使用共同子集；其旧 device_id 仍单独回归原生直通。提供商执行被模拟，相关既有原版后端契约仍回归。地点二选一 × 路线二选一 × 搜索三选一的 12 种组合均检查函数名唯一。
+示例验证使用 HA Core 2026.10.4 与 2026.11.3、Tools for Assist 1.11.0/1.11.1/1.13.0 的固定源码，以及原版 EOAIC2 ScriptFunction。Keenable 用含该工具的固定主分支提交验证通用 YAML。测试使用模拟提供商，覆盖 13 个工具身份及其 Schema、既有权限和 12 种无重名组合。
 
 原有 14 份示例移除 description 后的完整结构仍与 v0.7.1 固定摘要比较，防止误改既有 Schema/default/身份或 Jinja 脚本；检查各工具和参数的描述齐全且有长度上限，单位标识组与原版转换器逐项相同。本文全部 15 个代码块与静态 YAML 逐字一致，README 搜索示例也持续检查。高德路线另在真实网关和原版 ScriptFunction 中验证家庭地址/显式起点两条路径，自动化不能代替真实对话验收。
 

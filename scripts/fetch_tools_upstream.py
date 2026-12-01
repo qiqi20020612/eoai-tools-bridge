@@ -64,9 +64,9 @@ RELEASE_FILES = {
     "manifest.json": "3dc624a46e0f36e377161c053c9a1ebf951966c0390638a1214678ee791c2559",
 }
 
-CURRENT_COMMIT = "5d2e76d72564fe378f32870bd311ca9460956281"
-CURRENT_DESTINATION = DESTINATION.with_name("llm_intents-1.11.1")
-CURRENT_FILES = {
+V1_11_1_COMMIT = "5d2e76d72564fe378f32870bd311ca9460956281"
+V1_11_1_DESTINATION = DESTINATION.with_name("llm_intents-1.11.1")
+V1_11_1_FILES = {
     **RELEASE_FILES,
     "base_tool.py": "4c848a90ea5a8bde041a48e891c67c138c5b7367d48210ef7bd575fa990f0b39",
     "base_web_search.py": (
@@ -94,6 +94,91 @@ CURRENT_FILES = {
 }
 
 
+V1_13_0_COMMIT = "7ea53fac90a931e39263825fe6038739a544816d"
+V1_13_0_DESTINATION = DESTINATION.with_name("llm_intents-1.13.0")
+V1_13_0_FILES = {
+    **V1_11_1_FILES,
+    "base_tool.py": (
+        "86e9de72175b2f2fc114080769ef3ab94c48fac09967cfb53b838b1d51b7ac43"
+    ),
+    "base_web_search.py": (
+        "4c8e40745eac1d90606450f53a7ed4c8bd2e8b60cbdbcfb8bc3d92fbb05c6b08"
+    ),
+    "brave_llm_context_search.py": (
+        "bf850a539473db897625115bb446fd654ad9a9b54ce0447256cadfee83aa475f"
+    ),
+    "brave_web_search.py": (
+        "146f1340c989fd40b35eadf6fff693370636af5cbc6b9a48dd236b77ecf98670"
+    ),
+    "calculator.py": (
+        "20848b84a3f9223f34629fdbaca9869c4326dd468b5d21504777e0a81c7a79ef"
+    ),
+    "const.py": ("09854dda813b88fb4b7a8d1c8586b67eafd1680b91054347e755a519e1e9ca7f"),
+    "date_info.py": (
+        "81f31efb60943542f7f1cf64d96d3adcb38d288989e795ecc59665efecc77eca"
+    ),
+    "entity_history.py": (
+        "97f3e0cd1b7cce8fb0970749509d43d69c2ffa8e8ad4fe13ffed0e160b5abebb"
+    ),
+    "google_places.py": (
+        "bf459fc7a57ca413d0f70b875c9207e62a3d099690d646327a4aaccb2cff04b5"
+    ),
+    "google_routes.py": (
+        "9de77233725b2b7aeef5ca39193f93f6bfa7c04b9cf424f4c59c8c26a2b2c5ad"
+    ),
+    "manifest.json": (
+        "cb27268400d032794ee8a61b97aafdbc497e04d09460ca6fb72731e06f100525"
+    ),
+    "play_media.py": (
+        "3d27577539f42dd7defbd1e91cd4ff81329cda4a6ef297829a67fa252e55dd48"
+    ),
+    "searxng_search.py": (
+        "14b99e26e396672d6937f3fb0c7f452a306b36e4b39758a59b93b163ba468d07"
+    ),
+    "tavily_search.py": (
+        "9b2181bf8b8947ebec62bdb52fe96f6066225d00dfca7d503ece13f813f6f1e8"
+    ),
+    "unit_converter.py": (
+        "244d0b892ede30ac1e16326b8e12f27f609d463d142b22c102edf97270fa1d1e"
+    ),
+    "weather.py": ("4dfdadbc23cca8b2b0e947e678073f10118d775e9c5f761fb0883a17bb571a3d"),
+    "wikipedia.py": (
+        "00ed8769bba0ddda845df8577c26174d95bee2f5a921a6a8ddce4615485636b8"
+    ),
+    "youtube.py": ("b6e90b24203f43c106e443bc695cfc8d5a4bdb52792a9da710ffaef4b66e3328"),
+}
+
+
+MASTER_COMMIT = "4142353795915c7d2552dfee20d2d1cd1d5527b8"
+MASTER_DESTINATION = DESTINATION.with_name("llm_intents-master-4142353")
+MASTER_FILES = {
+    **V1_13_0_FILES,
+    "const.py": ("961170018f823c90eeb1cbaa9c9e082f918d38759f617540e7c9597a44f4e44c"),
+    "google_places.py": (
+        "078ee623505f7b0cdd53a2ee11bab7a383916cb6392d37f3f72eeaff32c975c8"
+    ),
+    "google_routes.py": (
+        "4db1b89e60455bf786be90dcbafbbe9073e0a97757c5868db73ec9c294941fe8"
+    ),
+    "keenable_search.py": (
+        "b32a1cde316a54ea77ac14273479b9b184aea64f58f4c3344e7074c6e8f106a6"
+    ),
+    "llm_functions.py": (
+        "6e80efc0bfb72a159a15a3b20d58cd11264b2b2a9cf2834fa4b7db0c996e7b3a"
+    ),
+    "weather.py": ("d38550fe270596bbe31e441aedae3650f6b8594a4df8f4dc308d6cae4a74ddfd"),
+    "youtube.py": ("a5b0cfe84b40c6bfc177553c3a3c42e7e85d2d08d29bbe4846ece51185a15bd7"),
+}
+
+# Keep earlier releases for compatibility, and master only as an exact preview.
+RELEASE_SNAPSHOTS = {
+    "1.11.0": (RELEASE_COMMIT, RELEASE_FILES, RELEASE_DESTINATION),
+    "1.11.1": (V1_11_1_COMMIT, V1_11_1_FILES, V1_11_1_DESTINATION),
+    "1.13.0": (V1_13_0_COMMIT, V1_13_0_FILES, V1_13_0_DESTINATION),
+    "master-4142353": (MASTER_COMMIT, MASTER_FILES, MASTER_DESTINATION),
+}
+
+
 def fetch_snapshot(commit: str, files: dict[str, str], root: Path) -> None:
     """Preserve each snapshot and reuse only byte-identical, verified files."""
     for name, expected in files.items():
@@ -103,32 +188,36 @@ def fetch_snapshot(commit: str, files: dict[str, str], root: Path) -> None:
             if hashlib.sha256(data).hexdigest() == expected:
                 print(f"Verified cached {root.name}/{name}")
                 continue
-        baseline = DESTINATION / name
-        if root != DESTINATION and baseline.exists():
-            data = baseline.read_bytes()
-            if hashlib.sha256(data).hexdigest() == expected:
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_bytes(data)
-                print(f"Verified and reused {root.name}/{name}")
+        for cache in (
+            DESTINATION,
+            *(snapshot[2] for snapshot in RELEASE_SNAPSHOTS.values()),
+        ):
+            cached = cache / name
+            if cached == destination or not cached.exists():
                 continue
-        url = (
-            f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/"
-            f"custom_components/llm_intents/{name}"
-        )
-        with urlopen(url, timeout=30) as response:
-            data = response.read()
-        if hashlib.sha256(data).hexdigest() != expected:
-            raise RuntimeError(f"Tools for Assist source checksum mismatch: {name}")
+            data = cached.read_bytes()
+            if hashlib.sha256(data).hexdigest() == expected:
+                print(f"Verified and reused {root.name}/{name}")
+                break
+        else:
+            url = (
+                f"https://raw.githubusercontent.com/{REPOSITORY}/{commit}/"
+                f"custom_components/llm_intents/{name}"
+            )
+            with urlopen(url, timeout=30) as response:
+                data = response.read()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise RuntimeError(f"Tools for Assist source checksum mismatch: {name}")
+            print(f"Fetched and verified Tools for Assist {name}")
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
-        print(f"Fetched and verified Tools for Assist {name}")
 
 
 def main() -> None:
     """Fetch test copies only; never install or alter an upstream integration."""
     fetch_snapshot(COMMIT, FILES, DESTINATION)
-    fetch_snapshot(RELEASE_COMMIT, RELEASE_FILES, RELEASE_DESTINATION)
-    fetch_snapshot(CURRENT_COMMIT, CURRENT_FILES, CURRENT_DESTINATION)
+    for commit, files, destination in RELEASE_SNAPSHOTS.values():
+        fetch_snapshot(commit, files, destination)
 
 
 if __name__ == "__main__":

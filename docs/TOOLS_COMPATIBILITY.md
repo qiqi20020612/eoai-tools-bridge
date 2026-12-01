@@ -1,24 +1,22 @@
 # Tools for Assist 工具兼容清单
 
-核对日期：**2026-10-29（Asia/Shanghai）**。当前版本 **v0.8.2**，继续 0.x 小版本迭代。用户已明确取消 Home Control API：EOAIC2 已有原生 HA 控制，因此 Home Control 的状态/历史、动态控制、脚本、设备上下文和计时器均从本项目后续开发与 1.0 门槛中移除。既有 EOAIC2 设备控制 Functions 继续使用原来的路径。
+核对日期：**2026-12-01（Asia/Shanghai）**。当前版本 **v0.8.3**，继续 0.x 小版本迭代。用户已明确取消 Home Control API：EOAIC2 已有原生 HA 控制，因此 Home Control 的状态/历史、动态控制、脚本、设备上下文和计时器均从本项目后续开发与 1.0 门槛中移除。既有 EOAIC2 设备控制 Functions 继续使用原来的路径。
 
-源码基准为 [Tools for Assist 1.11.1](https://github.com/skye-harris/llm_intents/tree/5d2e76d72564fe378f32870bd311ca9460956281/custom_components/llm_intents)，提交 `5d2e76d72564fe378f32870bd311ca9460956281`；1.11.0 与原始基线 `100e740b93a2a1a6d304329883937193a4571ac0` 保留回归。HA 源码与自动化测试基准升级为 **2026.10.4**，提交 `357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b`，匹配测试插件 **0.13.375**。旧版本测试与验收保留原基准；当前计算器、播放、SearXNG 和缓存差异见 [1.11.1 记录](TOOLS_FOR_ASSIST_1_11_1.md)，Tavily 初始增量见 [1.11.0 记录](TOOLS_FOR_ASSIST_1_11_0.md)。固定快照不保证未来上游兼容。
+源码以 [Tools for Assist 1.13.0](https://github.com/skye-harris/llm_intents/releases/tag/1.13.0) 的 `7ea53fac90a931e39263825fe6038739a544816d` 为当前正式版，另以 `4142353795915c7d2552dfee20d2d1cd1d5527b8` 验证主分支 Keenable。保留 1.11.0、1.11.1 和原始基线的回归。HA 的基准是 **2026.10.4**，兼容回归另覆盖 **2026.11.3**。[上游差异](UPSTREAM.md#2026-12-01v083-上游兼容)
 
 ## 当前范围与证据
 
-本节先列 Tools for Assist 直通能力，其 10 个工具名、13 个实现的来源清单不因新增高德工具而改变。v0.7 另交付独立 `eoai_tools_bridge_amap/find_places`、`eoai_tools_bridge_amap/geocode`，实现及独立证据见下文。用户已报告 v0.6.1 总体验收通过；逐后端/设备证据仍按原记录。
-
-原版 [llm_functions.py](https://github.com/skye-harris/llm_intents/blob/5d2e76d72564fe378f32870bd311ca9460956281/custom_components/llm_intents/llm_functions.py) 中的四个非 Home Control API 为 `llm_intents`、`weather_forecast`、`basic_utilities`、`media_services`，合计 **10 个固定工具名、13 个实现**；四个搜索提供商共用 `search_web`。v0.8.2 分别实例化 1.11.0/1.11.1 的四个原版 API，核对全部启用工具与此清单一致。下表包含历史与当前自动化证据；模拟契约通过不代表真实后端或设备验收通过。
+正式版包含四个非 Home Control API（`llm_intents`、`weather_forecast`、`basic_utilities`、`media_services`）、**10 个工具名、13 个实现**，其中四个搜索提供商共用 `llm_intents/search_web`。固定主分支把 Keenable 加到同一搜索身份，实现数变为 14。独立高德工具另见下文。自动化使用原版 API 与工具，提供商和设备采用模拟。
 
 | API / 工具 | 参数与条件 | 自动化证据（含历史回归） | 真实验收 |
 | --- | --- | --- | --- |
-| `llm_intents/search_web` | `query`；Brave LLM Context 可选 `freshness`，Tavily 可选 `topic/time_range`；另含 Brave、SearXNG | 四个实现的原版参数和模拟调用；历史固定搜索、目录、就绪及通用调用回归；v0.6.1 用原版 Brave LLM Context 与 EOAIC2 脚本验证带/不带 freshness 的大结果仍保留正文 | v0.6.1 总体验收由用户报告通过；提供商逐项及 1.11.0 组合待确认 |
+| `llm_intents/search_web` | 四个正式提供商共用 `query`，Brave LLM Context 可选 `freshness`，Tavily 可选 `topic/time_range`。主分支 Keenable 仅接收 `query` | 1.13.0 来源 URL、原版筛选、大结果裁剪和 Keenable 原版 ScriptFunction 回归 | v0.6.1 总体通过。当前各提供商待真实验收 |
 | `llm_intents/find_places` | `query`；上游地点后端配置 | 原版参数、目录、就绪和模拟 HTTP 调用 | 待逐项实际验收 |
 | `llm_intents/get_route` | `destination`，可选 `departure_time/mode`；上游起点与路线配置 | 原版参数及模拟 HTTP 调用；保留距离、耗时和嵌套结果 | 待逐项实际验收 |
 | `llm_intents/search_wikipedia` | `query` | 原版搜索与摘要方法，HTTP 模拟 | 待逐项实际验收 |
 | `llm_intents/search_youtube` | `query`，可选 `num_results` 默认 1、范围 1–25；上游密钥 | 原版 Schema 默认值/范围及模拟 HTTP 调用 | 待逐项实际验收 |
-| `weather_forecast/get_weather_forecast` | `range` 枚举；配置上游天气实体 | 原版参数与方法、模拟天气数据、文本响应 | 待逐项实际验收 |
-| `basic_utilities/unit_convert` | 字符串 `amount/from_unit/to_unit`，支持分数 | 原版参数和计算代码、原版 EOAIC2 脚本接线 | 待逐项实际验收 |
+| `weather_forecast/get_weather_forecast` | `range` 枚举，位置来自上游天气实体 | 上游 1.13.0 包装天气文本，Bridge 对原工具继续返回 `result` 文本 | 待逐项实际验收 |
+| `basic_utilities/unit_convert` | 字符串 `amount/from_unit/to_unit`，支持分数。1.13.0 增加 `quart` | 原版换算、单位清单和原版 EOAIC2 脚本。1.13.0 实现体积、重量、温度 | 待逐项实际验收 |
 | `basic_utilities/calendar_day_info` | 整数 `day/month`，可选 `year` | 原版参数和日期代码、原版 EOAIC2 脚本接线 | 待逐项实际验收 |
 | `basic_utilities/calculate` | `operation=expression/min/max/avg`，字符串数组 `data`；遵守下述数值边界 | 原版 BasicUtilitiesAPI、选择器、1.11.1 AST/执行器与旧 SymPy 回归；表达式拒绝边界、目录、描述、检查及 EOAIC2 脚本 | 待实际计算与对话验收 |
 | `media_services/play_video` | `video_url`，可选动态 `entity_id` 数组、`area`；1.11.1 仅已暴露给 Assist 的适用播放器，旧版 device_id 仅原生兼容 | 两版原生 MediaAPI；1.11.1 未暴露实体不能被实体/区域/默认路径选中，旧版设备直通仍回归；模拟播放与 EOAIC2 脚本、错误/超时不重试 | 待物理播放器与对话验收 |
@@ -45,7 +43,7 @@ basic_utilities/calculate
 
 若改用高德地点，应从上述白名单删除 `llm_intents/find_places`，明确加入 `eoai_tools_bridge_amap/find_places`，并只启用对应的一份同名 Function；Google/高德地点二选一，不把两个列表直接合并。
 
-管理员可在副作用许可关闭时使用这些组合。审核依据要求公开 `integration=llm_intents`，返回 `read_only_basis=audited_allowlist`，且不覆盖上游明确的危险声明。原始有效管理员、精确白名单和通用调用开关始终分别检查。
+管理员可在副作用许可关闭时使用这些组合。1.13.0 明确声明只读与非破坏性时，目录返回 `read_only_basis=annotation`。旧版继续使用既有审核回退。原始有效管理员、精确白名单和通用调用开关始终分别检查。
 
 播放另行加入 `media_services/play_video`，执行还须开启独立副作用许可。先调用 `describe_tool` 查看其当前动态实体枚举和参数；读取描述不要求开启副作用许可，不执行工具或默认工厂，也不授予权限。`list_tools` 仍只返回只读工具，`check_tools` 仍只检查状态和 Schema 类型，完全不执行工具、参数 Schema、默认工厂或序列化钩子。参数描述转换可能调用原生序列化器，不能与就绪检查混为一谈。
 
@@ -117,12 +115,12 @@ v0.6 补齐当前非 Home Control 原版契约，v0.6.1 修复通用裁剪，v0.
 
 1.0 前仍需完成：
 
-- [ ] 在真实 HA 中记录 1.11.1 或后续复核版本实际启用的四个 API、工具清单、参数和响应；查询、计算器、媒体分别验收，注明缺少的后端条件，不把类型就绪当作实际成功。
-- [ ] 实际验证四种搜索后端及可选筛选参数，以及维基百科、YouTube、天气、单位换算和日期；接受计算器数值限制，验证原版结果及拒绝行为。地点与路线按下述高德门槛验收。
+- [ ] 在真实 HA 中记录 1.13.0 或后续复核版本实际启用的四个 API、工具清单、参数和响应；查询、计算器、媒体分别验收，注明缺少的后端条件，不把类型就绪当作实际成功。
+- [ ] 实际验证正式版的四种搜索后端及可选筛选参数，使用含 Keenable 的构建时也验证该后端。继续逐项验收维基百科、YouTube、天气、单位换算和日期，并核对计算器的数值边界。地点与路线按下述高德门槛验收。
 - [ ] 完成本项目高德地点查询、路线查询和必要位置解析的实现、配置及独立工具身份；逐项记录与 Tools for Assist 的参数/字段/出行方式/时间能力映射，所有差异明确处理，高德路径不依赖 Google Key。
 - [ ] 高德工具具备发现/描述/不执行参数逻辑的就绪检查、原始管理员与精确白名单、参数/输出限制及错误处理的契约测试；覆盖坐标、同名地点、缺失字段、空结果、超时、配额/Key 失败和大结果，不以旧 Google 测试替代。
 - [ ] 在真实 HA 与 EOAIC2 中分别验收高德地点和路线，记录所用 API、实际 Key 的接口权限、起终点/城市、坐标及单位/时间映射和有效结果；旧 Google 直通保留兼容回归，新增地点/路线的 1.0 验收以高德为准。
-- [ ] 用适用物理播放器验证 1.11.1 的 Assist 暴露限制、实体/区域选择、单播放器回退、独立副作用许可与不重试；旧版 device_id 仅保留原生兼容，确认下游 Context 限制及失败后的人工状态核对。
+- [ ] 用适用物理播放器验证 1.13.0 的 Assist 暴露限制、实体/区域选择、单播放器回退、独立副作用许可与不重试；旧版 device_id 仅保留原生兼容，确认下游 Context 限制及失败后的人工状态核对。
 - [ ] 实际验证 EOAIC2 原始管理员 Context、`_function_result`、模型选工具和参数描述，并回归既有原生 HA 控制 Functions。
 - [ ] 实际通过 HACS/Release 升级、重启及选项保持；四个保留服务正常，旧 search_web 服务不再注册；Functions 与响应读取按 v0.7 显式迁移，不扩大授权。
 - [ ] 复核发布时的上游变更、受支持 HA 版本、参数/输出预算及全部契约检查；当前非 Home Control 工具没有未记录的兼容缺口，CI 无遗漏或跳过。

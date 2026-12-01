@@ -1,20 +1,33 @@
 [project]
 name = "eoai-tools-bridge"
-version = "0.8.2"
+version = "0.8.3"
 description = "Controlled Home Assistant LLM tool gateway and Amap tools for EOAIC2"
 requires-python = ">=3.14.2"
 
 [dependency-groups]
 dev = [
-  "gazetteer-matcher==1.1.0",
-  "hassil==3.12.1",
+  {include-group = "test"},
   "home-assistant-intents==2026.10.6",
   "homeassistant==2026.10.4",
   "pytest-homeassistant-custom-component==0.13.375",
+]
+ha-compat = [
+  {include-group = "test"},
+  "home-assistant-intents==2026.10.27",
+  "homeassistant==2026.11.3",
+  "pytest-homeassistant==2026.11.3",
+]
+test = [
+  "gazetteer-matcher==1.1.0",
+  "hassil==3.12.1",
+  "pytest-timeout==2.4.0",
   "ruff==0.16.10",
   "sympy==1.14.0",
   "voluptuous==0.15.2",
 ]
+
+[tool.uv]
+conflicts = [[{group = "dev"}, {group = "ha-compat"}]]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

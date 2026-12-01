@@ -1,18 +1,17 @@
-# Choose ONE search_web example. This query-only version works with all four
-# providers; recommended for Brave Web Search and SearXNG. See docs/EOAIC2_FUNCTIONS.md.
+# Choose ONE search_web example. Use this query-only version for Brave Web,
+# SearXNG, or Keenable on a Tools for Assist build that offers it.
 # Replace the old web_search Function; do not keep both search names enabled.
 # Requires call_tool enabled, llm_intents/search_web allowed, and the original admin.
 - spec:
     name: search_web
     description: >-
-      Look up current or external facts not covered by the available evidence,
-      using the configured Tools for Assist provider. This query-only Function
-      works with Brave Web Search, SearXNG, Brave LLM Context or Tavily; optional
-      provider filters are not exposed here. result.results contains titles and
-      snippets, not full pages; 'No results found' means no matches. The current
-      upstream implementations omit source URL fields. Base claims on returned
-      text and cite only links actually present; never invent citations. Do not
-      repeat a search just to obtain missing links; refine it for a material gap.
+      Look up current or external facts using the configured Tools for Assist
+      provider. This variant accepts only query, including for Keenable on builds
+      that offer it. result.results contains titles and snippets; 'No results
+      found' means no matches. Tools for Assist 1.13.0 can include a url on each
+      source row. Cite a complete HTTP(S) link only if its matching content
+      supports the claim. Older versions and some rows omit links. Search again
+      only when the answer needs more evidence.
     parameters:
       type: object
       properties:

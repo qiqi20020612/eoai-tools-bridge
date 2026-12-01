@@ -110,7 +110,7 @@ async def test_native_playback_targets_and_success_result(
         else ({"area": area.name} if target == "area" else {"device_id": device.id})
     )
     response = await call(hass, "call_tool", admin_context, args)
-    if target == "device" and release_version == "1.11.1":
+    if target == "device" and release_version != "1.11.0":
         assert response["error_code"] == "invalid_args"
         assert response["outcome_unknown"] is False
         assert playback == []
@@ -210,7 +210,7 @@ async def test_timeout_after_native_service_dispatch_is_uncertain(
     assert count == 1
 
 
-@pytest.mark.parametrize("release_version", ["1.11.1"], indirect=True)
+@pytest.mark.parametrize("release_version", ["1.11.1", "1.13.0"], indirect=True)
 @pytest.mark.parametrize("target", ["entity", "area", "default"])
 async def test_unexposed_players_are_excluded_from_every_target_path(
     hass, media_entry, media_api, admin_context, video_entities, playback, target
@@ -245,7 +245,7 @@ async def test_unexposed_players_are_excluded_from_every_target_path(
         assert playback == []
 
 
-@pytest.mark.parametrize("release_version", ["1.11.1"], indirect=True)
+@pytest.mark.parametrize("release_version", ["1.11.1", "1.13.0"], indirect=True)
 async def test_no_exposed_players_fails_without_using_placeholder_or_service(
     hass, media_entry, media_api, admin_context, video_entities, playback
 ):

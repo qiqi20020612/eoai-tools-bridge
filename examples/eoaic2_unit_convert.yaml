@@ -20,8 +20,9 @@
           type: string
           description: >-
             Required English source identifier, not Chinese or a plural label.
-            Volume: pint, cup, tablespoon, teaspoon, ml, dl, liter, gallon,
-            fluid_ounce. Weight: kilogram, gram, milligram, pound, ounce, stone.
+            Volume: pint, quart, cup, tablespoon, teaspoon, ml, dl, liter,
+            gallon, fluid_ounce. The quart requires Tools for Assist 1.13.0.
+            Weight: kilogram, gram, milligram, pound, ounce, stone.
             Temperature: celsius, fahrenheit. No default.
         to_unit:
           type: string

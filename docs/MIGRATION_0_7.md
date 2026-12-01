@@ -87,3 +87,9 @@ EOAIC2 推荐采用 [独立 search_web](../examples/eoaic2_search_web.yaml)，�
 - 1.11.1 SearXNG 自动正确编码查询参数，Bridge 不额外编码或改写。上游缓存改为共享内存、默认 TTL 2 小时；Bridge 权限每次仍重新检查，缓存不会提供额外访问权。
 
 网关、原始管理员 Context、精确白名单、副作用许可、四服务、v0.6.1 结果裁剪和高德能力保持不变。独立高德 get_route 仍只保留四模式及未来公交。完整来源、兼容范围和验证限制见 [1.11.1 说明](TOOLS_FOR_ASSIST_1_11_1.md)。
+
+## 从 v0.8.2 更新至 v0.8.3
+
+已有独立 Functions 可替换所选的 [搜索 YAML](EOAIC2_FUNCTIONS.md#网页搜索三选一) 和 [单位换算 YAML](../examples/eoaic2_unit_convert.yaml)，让模型看到来源 URL 和 1.13.0 的 `quart`。模型继续使用原有工具名和参数。天气预报继续从 `result` 读文本。
+
+已在 Tools for Assist 的构建中启用 Keenable 时，选择 [通用 query 版](../examples/eoaic2_search_web.yaml) 并沿用 `llm_intents/search_web` 的精确白名单。Keenable 位于本次核对的主分支，1.13.0 正式版仍提供四个原有搜索后端。[兼容详情](UPSTREAM.md#2026-12-01v083-上游兼容)
