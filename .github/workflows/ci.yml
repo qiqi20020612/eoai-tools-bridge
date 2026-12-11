@@ -18,7 +18,7 @@ jobs:
         include:
           - ha: "2026.10.4"
             group: dev
-          - ha: "2026.11.3"
+          - ha: "2026.12.2"
             group: ha-compat
     steps:
       - uses: actions/checkout@v4

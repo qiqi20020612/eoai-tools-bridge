@@ -1,4 +1,4 @@
-"""Exercise 1.13.0 and the pinned Keenable preview with simulated providers."""
+"""Exercise 1.13.0 and the pinned master snapshot with simulated providers."""
 
 from pathlib import Path
 from unittest.mock import patch
@@ -12,6 +12,8 @@ from test_tools_for_assist import (
     call_service,
     mock_http,
 )
+
+from scripts.fetch_tools_upstream import MASTER_SNAPSHOT
 
 pytestmark = pytest.mark.tools_upstream
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,8 +149,62 @@ async def test_sources_are_preserved_when_present(
     session.get.assert_called_once()
 
 
+@pytest.mark.parametrize(
+    "release_version,expected_order",
+    [("1.13.0", [0, 1, 2]), (MASTER_SNAPSHOT, [3, 4, 2])],
+    indirect=["release_version"],
+)
+async def test_searxng_preserves_native_order_after_provider_result_limit(
+    hass, gateway_entry, admin_context, release_apis, release_source, expected_order
+):
+    const = release_source("const")
+    api = release_apis.SearchAPI(
+        hass,
+        {
+            const.CONF_SEARCH_PROVIDER: const.CONF_SEARCH_PROVIDER_SEARXNG,
+            const.CONF_SEARXNG_URL: "https://example.invalid/search",
+            const.CONF_SEARXNG_NUM_RESULTS: 3,
+        },
+        const.SEARCH_API_NAME,
+    )
+    rows = [
+        {
+            "title": f"Source {index}",
+            "content": "Excerpt",
+            "url": f"https://example.invalid/{index}",
+        }
+        for index in range(5)
+    ]
+    rows[1]["score"] = None
+    rows[2]["score"] = 0.5
+    rows[3]["score"] = rows[4]["score"] = 1.0
+    session = mock_http([{"results": rows}])
+    module = release_source("searxng_search")
+    stop = llm.async_register_api(hass, api)
+    try:
+        with patch.object(module, "async_get_clientsession", return_value=session):
+            response = await call_service(
+                hass,
+                "call_tool",
+                admin_context,
+                {
+                    "api_id": api.id,
+                    "tool_name": "search_web",
+                    "tool_args": {"query": "library"},
+                },
+            )
+    finally:
+        stop()
+    session.get.assert_called_once()
+    assert response["success"] is True
+    assert response["result"]["results"] == [
+        {field: rows[index][field] for field in ("title", "content", "url")}
+        for index in expected_order
+    ]
+
+
 @pytest.mark.upstream
-@pytest.mark.parametrize("release_version", ["master-4142353"], indirect=True)
+@pytest.mark.parametrize("release_version", [MASTER_SNAPSHOT], indirect=True)
 @pytest.mark.parametrize("key", ["", "simulated-key"])
 async def test_keenable_runs_through_the_query_only_function(
     hass,

@@ -1,4 +1,4 @@
-# EOAIC2 独立 Functions（v0.8.3）
+# EOAIC2 独立 Functions（v0.8.4）
 
 推荐让模型直接看到每个工具，而不是通过 call_allowed_tool 再拼接工具身份。本文覆盖当前 **13 个 API/工具组合**：10 个 Tools for Assist 工具与高德 find_places、geocode、get_route；提供 13 份主示例及 2 份搜索参数变体，都是静态、完整、可直接复制的 YAML，不需要生成器。
 
@@ -72,6 +72,8 @@ v0.8.2 适配 Tools for Assist 1.11.1：计算器收窄至两版共有数字算�
 | Tavily（1.11.0 起） | eoaic2_search_web_tavily.yaml | topic: general / news / finance；time_range: day / week / month / year |
 
 通用 query 版适用于所有已核对的搜索提供商。需要筛选时选用相应的完整变体。Brave LLM Context 省略 freshness 不限制新鲜度；Tavily 省略 topic 按原生一般搜索处理，省略 time_range 不按日期筛选。两者原生 Schema 均没有为这些可选字段插入默认值，模板不会传 null 或空字符串代替省略。搜索 query 去空白后必须为 1–500 个有效 Unicode 字符。
+
+包含 SearXNG 排序修正的上游主分支会先按分数降序排列，再按配置数量取前几项。1.13.0 正式版仍按 SearXNG 响应顺序取结果。两者均可使用同一份通用 query 示例。[上游改动](https://github.com/skye-harris/llm_intents/pull/200)
 
 freshness 仅用于 Brave LLM Context，topic/time_range 仅用于 Tavily。三份片段都使用 search_web 名称，一次选择一份。
 
@@ -1000,7 +1002,7 @@ address 1–500 字符必填，city 1–80 字符可选，省略继承配置城�
 
 ## 验证与边界
 
-示例验证使用 HA Core 2026.10.4 与 2026.11.3、Tools for Assist 1.11.0/1.11.1/1.13.0 的固定源码，以及原版 EOAIC2 ScriptFunction。Keenable 用含该工具的固定主分支提交验证通用 YAML。测试使用模拟提供商，覆盖 13 个工具身份及其 Schema、既有权限和 12 种无重名组合。
+示例验证使用 HA Core 2026.10.4 与 2026.12.2、Tools for Assist 1.11.0/1.11.1/1.13.0 的固定源码，以及原版 EOAIC2 ScriptFunction。固定主分支另覆盖 Keenable 的通用 YAML 和 SearXNG 的结果排序。测试使用模拟提供商，覆盖 13 个工具身份及其 Schema、既有权限和 12 种无重名组合。
 
 原有 14 份示例移除 description 后的完整结构仍与 v0.7.1 固定摘要比较，防止误改既有 Schema/default/身份或 Jinja 脚本；检查各工具和参数的描述齐全且有长度上限，单位标识组与原版转换器逐项相同。本文全部 15 个代码块与静态 YAML 逐字一致，README 搜索示例也持续检查。高德路线另在真实网关和原版 ScriptFunction 中验证家庭地址/显式起点两条路径，自动化不能代替真实对话验收。
 

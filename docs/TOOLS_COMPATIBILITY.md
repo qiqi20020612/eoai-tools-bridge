@@ -1,8 +1,8 @@
 # Tools for Assist 工具兼容清单
 
-核对日期：**2026-12-01（Asia/Shanghai）**。当前版本 **v0.8.3**，继续 0.x 小版本迭代。用户已明确取消 Home Control API：EOAIC2 已有原生 HA 控制，因此 Home Control 的状态/历史、动态控制、脚本、设备上下文和计时器均从本项目后续开发与 1.0 门槛中移除。既有 EOAIC2 设备控制 Functions 继续使用原来的路径。
+核对日期：**2026-12-11（Asia/Shanghai）**。当前版本 **v0.8.4**，继续 0.x 小版本迭代。用户已明确取消 Home Control API：EOAIC2 已有原生 HA 控制，因此 Home Control 的状态/历史、动态控制、脚本、设备上下文和计时器均从本项目后续开发与 1.0 门槛中移除。既有 EOAIC2 设备控制 Functions 继续使用原来的路径。
 
-源码以 [Tools for Assist 1.13.0](https://github.com/skye-harris/llm_intents/releases/tag/1.13.0) 的 `7ea53fac90a931e39263825fe6038739a544816d` 为当前正式版，另以 `4142353795915c7d2552dfee20d2d1cd1d5527b8` 验证主分支 Keenable。保留 1.11.0、1.11.1 和原始基线的回归。HA 的基准是 **2026.10.4**，兼容回归另覆盖 **2026.11.3**。[上游差异](UPSTREAM.md#2026-12-01v083-上游兼容)
+Tools for Assist 的正式版基准为 **1.13.0**（`7ea53fac90a931e39263825fe6038739a544816d`）。主分支固定在 `eb09d9787397fa1cf2bd6907cae4dda79bf941f3`，用于验证 Keenable 和 SearXNG 排序。保留 1.11.0、1.11.1 和原始基线的回归。HA 基准为 **2026.10.4**，最新正式版回归覆盖 **2026.12.2**。[上游差异](UPSTREAM.md#2026-12-11v084-上游兼容)
 
 ## 当前范围与证据
 
@@ -10,7 +10,7 @@
 
 | API / 工具 | 参数与条件 | 自动化证据（含历史回归） | 真实验收 |
 | --- | --- | --- | --- |
-| `llm_intents/search_web` | 四个正式提供商共用 `query`，Brave LLM Context 可选 `freshness`，Tavily 可选 `topic/time_range`。主分支 Keenable 仅接收 `query` | 1.13.0 来源 URL、原版筛选、大结果裁剪和 Keenable 原版 ScriptFunction 回归 | v0.6.1 总体通过。当前各提供商待真实验收 |
+| `llm_intents/search_web` | 四个正式提供商共用 `query`，Brave LLM Context 可选 `freshness`，Tavily 可选 `topic/time_range`。主分支 Keenable 仅接收 `query` | 来源 URL、原版筛选、大结果裁剪、主分支 SearXNG 排序后截取和 Keenable 原版 ScriptFunction 回归 | v0.6.1 总体通过。当前各提供商待真实验收 |
 | `llm_intents/find_places` | `query`；上游地点后端配置 | 原版参数、目录、就绪和模拟 HTTP 调用 | 待逐项实际验收 |
 | `llm_intents/get_route` | `destination`，可选 `departure_time/mode`；上游起点与路线配置 | 原版参数及模拟 HTTP 调用；保留距离、耗时和嵌套结果 | 待逐项实际验收 |
 | `llm_intents/search_wikipedia` | `query` | 原版搜索与摘要方法，HTTP 模拟 | 待逐项实际验收 |

@@ -1,6 +1,6 @@
 # 测试记录和手工验收
 
-初始记录日期：**2026-10-10（Asia/Shanghai）**；最新记录 **2026-12-01 / v0.8.3**。开发测试使用独立虚拟环境，未连接或修改用户的 Home Assistant。自动化、独立提供商联网验证与用户环境验收分别记录；下文旧版本记录保留当时状态。
+初始记录为 **2026-10-10（Asia/Shanghai）**，最新记录为 **2026-12-11 / v0.8.4**。开发测试使用独立虚拟环境。下文保留各版本原有的自动化结果、独立提供商联网验证和用户环境验收记录。
 
 ## v0.1.0 验收记录
 
@@ -402,6 +402,16 @@ Ruff 和 40 个 Python 文件格式检查、Git 空白、本地文档链接、�
 
 精确提交、双版本 CI、Hassfest 和 HACS 结果随 [v0.8.3 Release](https://github.com/qiqi20020612/eoai-tools-bridge/releases/tag/v0.8.3) 记录。
 
+## v0.8.4：SearXNG 排序与 HA 2026.12.2
+
+新增两项回归，以相同的模拟 SearXNG 响应执行 Tools for Assist `1.13.0` 和 `master` 的固定快照 `eb09d97`。通过原始管理员 Context 和精确白名单调用原版 `llm_intents/search_web`，验证按 `num_results` 截取后的原始顺序或分数顺序、同分次序，以及返回中的标题、摘要和链接。
+
+Python 3.14.2 下，HA 2026.10.4 + `pytest-homeassistant-custom-component==0.13.375` 与 HA 2026.12.2 + `pytest-homeassistant==2026.12.2` 各通过 **1,114 项测试，0 跳过**。2026.12.2 环境报告 5 条来自 HA HTTP 和 `backoff` 的弃用告警。Ruff、锁文件和安装包校验通过。
+
+自动化使用真实 HA 服务、权限与配置入口，以及固定的原版 EOAIC2 ScriptFunction 和 Tools for Assist 源码。HTTP 提供商和播放目标使用模拟对象，用户环境验收待进行。[上游核对](UPSTREAM.md#2026-12-11v084-上游兼容)
+
+CI、Hassfest 和 HACS 的结果随 [v0.8.4 Release](https://github.com/qiqi20020612/eoai-tools-bridge/releases/tag/v0.8.4) 记录。
+
 ## 可复现命令
 
 ```sh
@@ -414,10 +424,10 @@ uv run --no-sync ruff format --check custom_components tests scripts
 uv run --no-sync python scripts/build_release.py
 ```
 
-HA 2026.11.3 回归可使用独立环境：
+HA 2026.12.2 回归可使用独立环境。
 
 ```sh
-export UV_PROJECT_ENVIRONMENT=.cache/venv-ha-2026.11.3
+export UV_PROJECT_ENVIRONMENT=.cache/venv-ha-2026.12.2
 uv sync --locked --only-group ha-compat --python 3.14
 uv run --no-sync pytest -q --timeout=30
 ```

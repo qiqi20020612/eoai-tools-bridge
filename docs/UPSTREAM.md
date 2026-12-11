@@ -1,18 +1,19 @@
 # 上游源码核对
 
-初次核对：**2026-10-10**；最近增量核对：**2026-12-01（Asia/Shanghai）**。开发依据以下实际源码快照，未修改任何上游源码或实际 HA 安装目录。下文旧版本分析保留原始提交，当前变更见 v0.8.3 增量记录。
+初次核对为 **2026-10-10**，最近一次为 **2026-12-11（Asia/Shanghai）**。以下为各版本使用的实际源码快照，当前差异见 v0.8.4 记录。
 
 | 项目 | 基准 | 固定提交 |
 | --- | --- | --- |
 | HA Core（当前基准） | `2026.10.4` | `357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b` |
-| HA Core（最新正式版兼容回归） | `2026.11.3` | `92da9f154079459b9e547126f9bd9fce726de16a` |
+| HA Core（最新正式版兼容回归） | `2026.12.2` | `9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd` |
+| HA Core（v0.8.3 正式版兼容回归） | `2026.11.3` | `92da9f154079459b9e547126f9bd9fce726de16a` |
 | HA Core（v0.6.1–v0.8.1 基准） | `2026.10.2` | `8d7fd8b68677c2585be36ec86043308f403875b8` |
 | HA Core（原基准） | `2026.10.0` | `6a811d3359c7b2076dc9e1cf900843a129c044af` |
 | Tools for Assist（原基线） | `master` | `100e740b93a2a1a6d304329883937193a4571ac0` |
 | Tools for Assist（旧发布回归） | `1.11.0` | `198e37885fe06e6452d2d6e26bc5e532b1686acc` |
 | Tools for Assist（v0.8.2 发布基准） | `1.11.1` | `5d2e76d72564fe378f32870bd311ca9460956281` |
 | Tools for Assist（当前正式版） | `1.13.0` | `7ea53fac90a931e39263825fe6038739a544816d` |
-| Tools for Assist（含 Keenable 的主分支） | `master` | `4142353795915c7d2552dfee20d2d1cd1d5527b8` |
+| Tools for Assist（当前主分支快照） | `master` | `eb09d9787397fa1cf2bd6907cae4dda79bf941f3` |
 | EOAIC2 | `develop` | `b0274f752fc01495875522db9281c335af8cf484` |
 
 ## HA Core
@@ -189,3 +190,13 @@ HA 最新正式版 2026.10.4 固定到 357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b�
 [Home Assistant 2026.11.3](https://github.com/home-assistant/core/releases/tag/2026.11.3) 是核对时的最新正式版。新版 LLM API 的管理员检查在 `llm.async_get_api` 内执行，Bridge 已通过该入口传递原始 Context。新增 `agent_id` 为可选参数，合并 API 的工具命名规则变化与 Bridge 的单 API 分派无关。HA 基准继续为 2026.10.4，另以官方 `pytest-homeassistant==2026.11.3` 锁定兼容测试组并在 CI 回归。
 
 EOAIC2 原版脚本及 Tools for Assist 各版本源码按提交和 SHA-256 校验，只供测试。网页和设备后端使用模拟数据。各版本运行结果见 [测试记录](TESTING.md)。
+
+## 2026-12-11：v0.8.4 上游兼容
+
+Tools for Assist 最新正式版仍为 1.13.0。`master` 自 v0.8.3 固定的 `4142353` 增加 5 个提交，其中 2 个更新测试依赖，1 个更新贡献者列表，1 个更新发布工作流，1 个修正 SearXNG 排序。[正式版](https://github.com/skye-harris/llm_intents/releases/tag/1.13.0) · [主分支差异](https://github.com/skye-harris/llm_intents/compare/4142353795915c7d2552dfee20d2d1cd1d5527b8...eb09d9787397fa1cf2bd6907cae4dda79bf941f3)
+
+SearXNG 在含修正的上游版本中按 `score` 降序排列，再按配置的 `num_results` 截取。缺失分数视为 0，同分保持原顺序。Bridge 使用原版工具返回的条目顺序，`llm_intents/search_web` 仍只需 `query`。测试分别执行 1.13.0 和新主分支的原版工具，验证原顺序和排序后的标题、链接及摘要。使用 1.13.0 时仍保留提供商返回的原顺序。[SearXNG 修正](https://github.com/skye-harris/llm_intents/pull/200)
+
+Home Assistant 稳定渠道已更新至 2026.12.2。CI 的兼容组从 2026.11.3 更新为 2026.12.2，配套 `pytest-homeassistant==2026.12.2`、`hassil==3.13.1` 和 `home-assistant-intents==2026.12.1` 取值与官方发布相符。开发基准继续使用 2026.10.4 和原版本测试依赖。[HA Core 2026.12.2](https://github.com/home-assistant/core/releases/tag/2026.12.2) · [官方测试包](https://pypi.org/project/pytest-homeassistant/2026.12.2/)
+
+与 2026.11.3 比对了 14 个相关源码文件。`async_get_api`、`APIInstance.async_call_tool`、`LLMContext` 和 `ToolResult` 保持同一契约。新版实体名称匹配、短 ID 和意图来源记录由 HA 自身使用。HTTP 客户端调整了 DNS 重试次数，Bridge 仍使用 HA 的公开会话接口。原版 EOAIC2 脚本与 Bridge 的配置、服务、权限及结果处理由双版本测试覆盖。[LLM 源码](https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/helpers/llm.py) · [测试记录](TESTING.md)

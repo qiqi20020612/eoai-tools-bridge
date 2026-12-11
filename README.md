@@ -1,6 +1,6 @@
 # EOAIC2 Tools Bridge
 
-让 EOAIC2 通过 Home Assistant 公开 LLM API 使用 Tools for Assist 的搜索、天气、地点/路线、计算器、实用工具和媒体播放，并提供独立的高德地点、地址解析与路线工具。当前版本 **v0.8.3**，HA 基准为 **2026.10.4**，并回归最新正式版 **2026.11.3**。Tools for Assist 正式版核对到 **1.13.0**，另验证含 Keenable 的固定主分支提交。
+让 EOAIC2 通过 Home Assistant 公开 LLM API 使用 Tools for Assist 的搜索、天气、地点/路线、计算器、实用工具和媒体播放，并提供独立的高德地点、地址解析与路线工具。当前版本 **v0.8.4**，HA 基准为 **2026.10.4**，并回归正式版 **2026.12.2**。Tools for Assist 正式版核对到 **1.13.0**，另测试含 SearXNG 排序修正和 Keenable 的主分支快照。
 
 **v0.8.3** 支持读取新版网页搜索的来源 URL 和单位换算的 `quart`，天气在新旧上游都从 `result` 读取文本。已配置独立 Functions 的用户可以替换所选 `search_web` 和 `unit_convert` 示例以更新模型说明。[兼容详情与版本限制](docs/UPSTREAM.md#2026-12-01v083-上游兼容)
 
@@ -188,7 +188,7 @@ uv run --no-sync pytest -q --timeout=30
 uv run --no-sync python scripts/build_release.py
 ```
 
-开发与 CI 保留 HA Core 2026.10.4（测试插件 0.13.375），另用 `ha-compat` 组回归 2026.11.3（`pytest-homeassistant==2026.11.3`）。测试使用固定哈希的 EOAIC2 脚本和 Tools for Assist 原版快照。pytest 禁止联网，后端与设备使用模拟数据。[源码核对](docs/UPSTREAM.md)
+开发与 CI 保留 HA Core 2026.10.4（测试插件 0.13.375），另用 `ha-compat` 组回归 2026.12.2（`pytest-homeassistant==2026.12.2`）。测试使用固定哈希的 EOAIC2 脚本和 Tools for Assist 原版快照。pytest 禁止联网，后端与设备使用模拟数据。[源码核对](docs/UPSTREAM.md#2026-12-11v084-上游兼容)
 
 用户报告 v0.7.2 总体验收通过，未补写逐项提供商或物理设备证据。各版本自动化、独立高德 HTTP 验证与真实用户环境验收分开记录在 [TESTING.md](docs/TESTING.md)。v0.8.1 收窄高德路线能力，已删除的两项不再作为后续验收门槛；真实联调和其他未完成门槛继续按既定 0.x 路线推进，不直接跳至 1.0。
 
