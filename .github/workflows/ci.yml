@@ -18,8 +18,10 @@ jobs:
         include:
           - ha: "2026.10.4"
             group: dev
+            pytest-plugin: homeassistant
           - ha: "2026.12.2"
             group: ha-compat
+            pytest-plugin: pytest_homeassistant
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -37,7 +39,8 @@ jobs:
       - run: uv run --no-sync python scripts/fetch_tools_upstream.py
       - run: uv run --no-sync ruff check custom_components tests scripts
       - run: uv run --no-sync ruff format --check custom_components tests scripts
-      - run: uv run --no-sync pytest -q --timeout=30
+      # Let HA install its compatibility aliases before other plugins import HTTP clients.
+      - run: uv run --no-sync pytest -p "${{ matrix.pytest-plugin }}" -q --timeout=30
       - if: matrix.group == 'dev'
         run: uv run --no-sync python scripts/build_release.py
       - if: matrix.group == 'dev'

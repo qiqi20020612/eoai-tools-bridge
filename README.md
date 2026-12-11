@@ -184,7 +184,7 @@ uv run --no-sync python scripts/fetch_test_upstream.py
 uv run --no-sync python scripts/fetch_tools_upstream.py
 uv run --no-sync ruff check custom_components tests scripts
 uv run --no-sync ruff format --check custom_components tests scripts
-uv run --no-sync pytest -q --timeout=30
+uv run --no-sync pytest -p homeassistant -q --timeout=30
 uv run --no-sync python scripts/build_release.py
 ```
 

@@ -408,6 +408,8 @@ Ruff 和 40 个 Python 文件格式检查、Git 空白、本地文档链接、�
 
 Python 3.14.2 下，HA 2026.10.4 + `pytest-homeassistant-custom-component==0.13.375` 与 HA 2026.12.2 + `pytest-homeassistant==2026.12.2` 各通过 **1,114 项测试，0 跳过**。2026.12.2 环境报告 5 条来自 HA HTTP 和 `backoff` 的弃用告警。Ruff、锁文件和安装包校验通过。
 
+CI 与下列命令显式优先加载各版本的 HA 测试插件。HA 2026.12.2 需要在其他 pytest 插件导入 `httpx` 前完成 HTTP 客户端别名初始化。
+
 自动化使用真实 HA 服务、权限与配置入口，以及固定的原版 EOAIC2 ScriptFunction 和 Tools for Assist 源码。HTTP 提供商和播放目标使用模拟对象，用户环境验收待进行。[上游核对](UPSTREAM.md#2026-12-11v084-上游兼容)
 
 CI、Hassfest 和 HACS 的结果随 [v0.8.4 Release](https://github.com/qiqi20020612/eoai-tools-bridge/releases/tag/v0.8.4) 记录。
@@ -418,7 +420,7 @@ CI、Hassfest 和 HACS 的结果随 [v0.8.4 Release](https://github.com/qiqi2002
 uv sync --locked --group dev --python 3.14
 uv run --no-sync python scripts/fetch_test_upstream.py
 uv run --no-sync python scripts/fetch_tools_upstream.py
-uv run --no-sync pytest -q --timeout=30
+uv run --no-sync pytest -p homeassistant -q --timeout=30
 uv run --no-sync ruff check custom_components tests scripts
 uv run --no-sync ruff format --check custom_components tests scripts
 uv run --no-sync python scripts/build_release.py
@@ -429,7 +431,7 @@ HA 2026.12.2 回归可使用独立环境。
 ```sh
 export UV_PROJECT_ENVIRONMENT=.cache/venv-ha-2026.12.2
 uv sync --locked --only-group ha-compat --python 3.14
-uv run --no-sync pytest -q --timeout=30
+uv run --no-sync pytest -p pytest_homeassistant -q --timeout=30
 ```
 
 生产集成不读取或修改 `.cache/upstream/`。上游源码下载只用于开发测试，安装 ZIP 排除 `.venv`、上游源码、测试文件和所有开发缓存。
